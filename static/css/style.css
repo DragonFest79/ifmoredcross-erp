@@ -1,0 +1,117 @@
+:root {
+    --red-main: #D32F2F;
+    --red-hover: #B71C1C;
+    --sidebar-bg: #0F172A;
+    --sidebar-hover: #1E293B;
+    --bg-canvas: #F1F5F9;
+    --text-main: #1E293B;
+}
+
+body {
+    background-color: var(--bg-canvas);
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    color: var(--text-main);
+    margin: 0;
+}
+
+.sidebar {
+    width: 260px;
+    min-height: 100vh;
+    background-color: var(--sidebar-bg);
+    color: #fff;
+    position: fixed;
+    top: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 1000;
+    border-right: 1px solid #1E293B;
+}
+
+.sidebar-brand {
+    padding: 18px 16px;
+    border-bottom: 1px solid #1E293B;
+}
+
+.sidebar-nav {
+    padding: 16px 12px;
+    flex-grow: 1;
+}
+
+.nav-link-crm {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #CBD5E1;
+    text-decoration: none;
+    padding: 11px 14px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.nav-link-crm:hover {
+    background-color: var(--sidebar-hover);
+    color: #FFFFFF;
+}
+
+.nav-link-crm.active {
+    background-color: var(--red-main);
+    color: #FFFFFF;
+    font-weight: 600;
+}
+
+.sidebar-footer {
+    padding: 16px;
+    border-top: 1px solid #1E293B;
+    background-color: #0B1120;
+}
+
+.main-content {
+    margin-left: 260px;
+    padding: 28px 32px;
+}
+
+.crm-card {
+    background: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.stat-card {
+    border-left: 4px solid var(--red-main);
+}
+
+.btn-red {
+    background-color: var(--red-main);
+    color: #fff;
+    border: none;
+}
+
+.btn-red:hover {
+    background-color: var(--red-hover);
+    color: #fff;
+}
+
+.table thead th {
+    background-color: #F8FAFC;
+    color: #475569;
+    font-size: 0.82rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    border-bottom: 2px solid #E2E8F0;
+}
+
+@media (max-width: 991px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        min-height: auto;
+    }
+    .main-content {
+        margin-left: 0;
+        padding: 18px 14px;
+    }
+}

@@ -1,0 +1,222 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+        <h3 class="fw-bold mb-0">Команда волонтерів та заходи ІФМО ТЧХУ</h3>
+        <p class="text-muted small mb-0">Кадровий облік (картки IF-VO), координація заходів та підрахунок годин</p>
+    </div>
+    
+    <form method="GET" class="d-flex gap-2">
+        <select name="profile" class="form-select form-select-sm">
+            <option value="">Усі напрямки діяльності</option>
+            <option value="Гуманістична освіта (yabc, sprint, life skills)" {% if profile_filter == 'Гуманістична освіта (yabc, sprint, life skills)' %}selected{% endif %}>Гуманістична освіта (YABC, Life Skills)</option>
+            <option value="Навчання навичкам першої допомоги" {% if profile_filter == 'Навчання навичкам першої допомоги' %}selected{% endif %}>Перша допомога</option>
+            <option value="Психосоціальна підтримка" {% if profile_filter == 'Психосоціальна підтримка' %}selected{% endif %}>Психосоціальна підтримка</option>
+            <option value="Гуманітарна допомога" {% if profile_filter == 'Гуманітарна допомога' %}selected{% endif %}>Гуманітарна допомога</option>
+            <option value="Мінна небезпека" {% if profile_filter == 'Мінна небезпека' %}selected{% endif %}>Мінна небезпека</option>
+            <option value="Загони швидкого реагування" {% if profile_filter == 'Загони швидкого реагування' %}selected{% endif %}>Загони швидкого реагування</option>
+            <option value="Клуби активного довголіття (КлАД)" {% if profile_filter == 'Клуби активного довголіття (КлАД)' %}selected{% endif %}>Клуби активного довголіття (КлАД)</option>
+            <option value="Догляд вдома" {% if profile_filter == 'Догляд вдома' %}selected{% endif %}>Догляд вдома</option>
+        </select>
+        <button type="submit" class="btn btn-dark btn-sm">Фільтр</button>
+        {% if profile_filter %}<a href="{{ url_for('volunteers') }}" class="btn btn-outline-secondary btn-sm">Скинути</a>{% endif %}
+    </form>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-5">
+        <div class="crm-card p-3 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-calendar-plus text-danger me-1"></i> Створити захід / тренінг</h6>
+            <form method="POST" class="row g-2">
+                <input type="hidden" name="add_event" value="1">
+                <div class="col-12">
+                    <input type="text" name="title" class="form-control form-control-sm" placeholder="Назва заходу (напр. Тренінг з ПД)" required>
+                </div>
+                <div class="col-md-4">
+                    <input type="date" name="start_date" class="form-control form-control-sm" required title="Дата початку">
+                </div>
+                <div class="col-md-4">
+                    <input type="date" name="end_date" class="form-control form-control-sm" required title="Дата завершення">
+                </div>
+                <div class="col-md-4">
+                    <select name="status" class="form-select form-select-sm">
+                        <option value="Планується">Планується</option>
+                        <option value="В процесі">В процесі</option>
+                        <option value="Завершено">Завершено</option>
+                    </select>
+                </div>
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn btn-dark btn-sm">Додати у графік</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="crm-card p-3 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-person-check text-danger me-1"></i> Закріплення волонтера за заходом</h6>
+            <form method="POST" class="row g-2 {% if session.get('role_code') == 'admin' %}mb-3 pb-3 border-bottom{% endif %}">
+                <input type="hidden" name="assign_volunteer" value="1">
+                <div class="col-md-4">
+                    <select name="event_id" class="form-select form-select-sm" required>
+                        {% for e in events %}
+                        <option value="{{ e.id }}">{{ e.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <select name="volunteer_id" class="form-select form-select-sm" required>
+                        {% for v in all_vols %}
+                        <option value="{{ v.id }}">{{ v.last_name }} {{ v.first_name }} ({{ v.volunteer_card_number }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <input type="text" name="role" class="form-control form-control-sm" placeholder="Роль" required>
+                </div>
+                <div class="col-md-2 d-flex gap-1">
+                    <input type="number" name="volunteer_hours" class="form-control form-control-sm" placeholder="Год." min="0" value="4" required>
+                    <button type="submit" class="btn btn-red btn-sm">ОК</button>
+                </div>
+            </form>
+
+            {% if session.get('role_code') == 'admin' %}
+            <form method="POST" class="row g-2 align-items-center">
+                <input type="hidden" name="bonus_hours" value="1">
+                <div class="col-12">
+                    <div class="small fw-semibold text-dark">Заохочення команди (бонусні години за роль):</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Додає вказану кількість годин усім волонтерам, які працювали у вибраній ролі (напр. за роботу в складних умовах чи підготовку заходу).</div>
+                </div>
+                <div class="col-md-6">
+                    <select name="role_name" class="form-select form-select-sm" required>
+                        {% for r in roles_list %}
+                        <option value="{{ r.role }}">{{ r.role }} (записів: {{ r.entries_count }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <div class="input-group input-group-sm">
+                        <input type="number" name="hours" class="form-control" value="2" min="1" max="24" required>
+                        <span class="input-group-text">год.</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-outline-danger btn-sm w-100 fw-semibold">Нарахувати</button>
+                </div>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="crm-card overflow-hidden mb-4">
+    <div class="p-3 border-bottom fw-bold bg-white d-flex justify-content-between align-items-center">
+        <span>Реєстр волонтерів та фахівців</span>
+        <span class="badge bg-light text-dark border">Всього: {{ volunteers|length }}</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Посвідчення</th>
+                    <th>ПІБ</th>
+                    <th>Статус</th>
+                    <th>Телефон</th>
+                    <th>Пріоритетний напрямок</th>
+                    <th>Група крові</th>
+                    <th>Водій</th>
+                    <th class="text-end">Години</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for v in volunteers %}
+                <tr>
+                    <td><code class="text-danger fw-bold">{{ v.volunteer_card_number }}</code></td>
+                    <td class="fw-semibold">{{ v.last_name }} {{ v.first_name }}</td>
+                    <td>
+                        {% if v.is_employee %}
+                            <span class="badge bg-dark">Фахівець</span>
+                        {% else %}
+                            <span class="badge bg-light text-dark border">Волонтер</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-nowrap small">{{ v.phone }}</td>
+                    <td class="small">{{ v.priority_profile }}</td>
+                    <td class="small text-center">{{ v.blood_type }}</td>
+                    <td class="small">{{ "Так" if v.has_driver_license else "Ні" }}</td>
+                    <td class="text-end fw-bold text-danger">{{ v.total_hours }} год.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="crm-card overflow-hidden mb-4">
+    <div class="p-3 border-bottom fw-bold bg-white d-flex justify-content-between align-items-center">
+        <span>Графік заходів та тренінгів</span>
+        {% if session.get('role_code') == 'admin' %}
+        <form method="POST" class="m-0">
+            <input type="hidden" name="clean_events" value="1">
+            <button type="submit" class="btn btn-outline-secondary btn-sm" title="Викликати процедуру CleanOldPlannedEvents">
+                <i class="bi bi-broom"></i> Очистити старі плани
+            </button>
+        </form>
+        {% endif %}
+    </div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Назва заходу</th>
+                    <th>Початок</th>
+                    <th>Завершення</th>
+                    <th class="text-center">Тривалість</th>
+                    <th>Статус</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in events %}
+                <tr>
+                    <td class="fw-semibold">{{ e.title }}</td>
+                    <td class="text-nowrap">{{ e.start_date }}</td>
+                    <td class="text-nowrap">{{ e.end_date }}</td>
+                    <td class="text-center small text-muted">{{ e.duration_days }} дн.</td>
+                    <td>
+                        <span class="badge {% if e.status == 'Завершено' %}bg-secondary{% elif e.status == 'В процесі' %}bg-warning text-dark{% else %}bg-primary{% endif %}">
+                            {{ e.status }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="crm-card overflow-hidden">
+    <div class="p-3 border-bottom fw-bold bg-white">Деталізація участі волонтерів у заходах (облік годин за ролями)</div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Захід</th>
+                    <th>Волонтер</th>
+                    <th>Роль на заході</th>
+                    <th class="text-end">Зараховано годин</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in participation_log %}
+                <tr>
+                    <td class="fw-semibold">{{ p.event_title }}</td>
+                    <td>{{ p.last_name }} {{ p.first_name }} <code class="small text-muted">({{ p.volunteer_card_number }})</code></td>
+                    <td><span class="badge bg-light text-dark border">{{ p.role }}</span></td>
+                    <td class="text-end fw-bold">{{ p.volunteer_hours }} год.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

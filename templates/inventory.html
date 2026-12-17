@@ -1,0 +1,188 @@
+{% extends "index.html" %}
+{% block content %}
+<div class="mb-4">
+    <h3 class="fw-bold mb-0">Складський облік, донори та гуманітарні надходження</h3>
+    <p class="text-muted small mb-0">Контроль матеріально-технічних залишків та партнерів ІФМО ТЧХУ</p>
+</div>
+
+<div class="crm-card p-3 mb-4">
+    <h6 class="fw-bold mb-3"><i class="bi bi-plus-square text-danger me-1"></i> Додати нову номенклатуру на склад</h6>
+    <form method="POST" class="row g-2">
+        <input type="hidden" name="add_item" value="1">
+        <div class="col-md-4">
+            <input type="text" name="item_name" class="form-control form-control-sm" placeholder="Назва товару / набору" required>
+        </div>
+        <div class="col-md-3">
+            <select name="category" class="form-select form-select-sm">
+                <option value="Продукти харчування">Продукти харчування</option>
+                <option value="Медикаменти">Медикаменти</option>
+                <option value="Одяг та взуття">Одяг та взуття</option>
+                <option value="Засоби гігієни">Засоби гігієни</option>
+                <option value="Побутова хімія">Побутова хімія</option>
+                <option value="Техніка/Обладнання">Техніка/Обладнання</option>
+                <option value="Інше">Інше</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <input type="number" name="quantity" class="form-control form-control-sm" placeholder="Кількість" min="0" required>
+        </div>
+        <div class="col-md-2">
+            <select name="unit" class="form-select form-select-sm">
+                <option value="шт">шт</option>
+                <option value="набір">набір</option>
+                <option value="пакунок">пакунок</option>
+                <option value="кг">кг</option>
+                <option value="л">л</option>
+            </select>
+        </div>
+        <div class="col-md-1">
+            <button type="submit" class="btn btn-dark btn-sm w-100">Додати</button>
+        </div>
+    </form>
+</div>
+
+<div class="crm-card overflow-hidden mb-4">
+    <div class="p-3 border-bottom fw-bold bg-white d-flex justify-content-between align-items-center">
+        <span>Поточні залишки на складі</span>
+        <span class="small text-muted">Для списання вводьте від'ємне число (напр. -10)</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead>
+                <tr>
+                    <th>Найменування</th>
+                    <th>Категорія</th>
+                    <th>Залишок</th>
+                    <th>Статус (SQL-функція)</th>
+                    <th>Останній рух</th>
+                    <th>Прихід / Списання</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="fw-semibold">{{ item.item_name }}</td>
+                    <td class="small">{{ item.category }}</td>
+                    <td class="fw-bold">{{ item.quantity }} {{ item.unit }}</td>
+                    <td>
+                        {% if item.stock_status == 'Критично мало' %}
+                            <span class="badge bg-danger">{{ item.stock_status }}</span>
+                        {% else %}
+                            <span class="badge bg-success">{{ item.stock_status }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="small text-muted">{{ item.last_updated }}</td>
+                    <td>
+                        <form method="POST" class="d-flex gap-1" style="max-width: 170px;">
+                            <input type="hidden" name="update_stock" value="1">
+                            <input type="hidden" name="item_id" value="{{ item.id }}">
+                            <input type="number" name="delta" class="form-control form-control-sm" placeholder="-5 / +10" required>
+                            <button type="submit" class="btn btn-outline-dark btn-sm">ОК</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-lg-6">
+        <div class="crm-card p-3 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-building-add text-danger me-1"></i> Реєстрація партнера-донора</h6>
+            <form method="POST" class="row g-2">
+                <input type="hidden" name="add_donor" value="1">
+                <div class="col-md-7">
+                    <input type="text" name="organization_name" class="form-control form-control-sm" placeholder="Назва організації або ПІБ" required>
+                </div>
+                <div class="col-md-5">
+                    <select name="donor_type" class="form-select form-select-sm">
+                        <option value="Міжнародна організація">Міжнародна організація</option>
+                        <option value="Місцевий бізнес">Місцевий бізнес</option>
+                        <option value="Приватна особа">Приватна особа</option>
+                        <option value="Державний фонд">Державний фонд</option>
+                        <option value="Інше">Інше</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <input type="text" name="contact_person" class="form-control form-control-sm" placeholder="Контактна особа">
+                </div>
+                <div class="col-md-4">
+                    <input type="text" name="phone" class="form-control form-control-sm" placeholder="Телефон">
+                </div>
+                <div class="col-md-4">
+                    <input type="email" name="email" class="form-control form-control-sm" placeholder="Email">
+                </div>
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn btn-dark btn-sm">Зберегти партнера</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="crm-card p-3 h-100">
+            <h6 class="fw-bold mb-3"><i class="bi bi-box-arrow-in-down text-danger me-1"></i> Фіксація надходження від донора</h6>
+            <form method="POST" class="row g-2">
+                <input type="hidden" name="add_donation" value="1">
+                <div class="col-md-6">
+                    <select name="donor_id" class="form-select form-select-sm" required>
+                        {% for dn in donors %}
+                        <option value="{{ dn.id }}">{{ dn.organization_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <select name="resource_type" class="form-select form-select-sm">
+                        <option value="Продуктові набори">Продуктові набори</option>
+                        <option value="Медикаменти">Медикаменти</option>
+                        <option value="Одяг та взуття">Одяг та взуття</option>
+                        <option value="Засоби гігієни">Засоби гігієни</option>
+                        <option value="Техніка/Обладнання">Техніка/Обладнання</option>
+                        <option value="Фінанси">Фінанси</option>
+                        <option value="Інше">Інше</option>
+                    </select>
+                </div>
+                <div class="col-md-8">
+                    <input type="text" name="description" class="form-control form-control-sm" placeholder="Опис вантажу (напр. Аптечки першої допомоги)" required>
+                </div>
+                <div class="col-md-4">
+                    <input type="number" name="quantity" class="form-control form-control-sm" placeholder="Кількість" min="1" required>
+                </div>
+                <div class="col-12 mt-2">
+                    <button type="submit" class="btn btn-red btn-sm fw-semibold">Зафіксувати пожертву</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="crm-card overflow-hidden">
+    <div class="p-3 border-bottom fw-bold bg-white">Журнал останніх надходжень від донорів</div>
+    <div class="table-responsive">
+        <table class="table table-sm table-hover mb-0">
+            <thead>
+                <tr>
+                    <th>Дата</th>
+                    <th>Організація-донор</th>
+                    <th>Тип ресурсу</th>
+                    <th>Опис</th>
+                    <th class="text-end">Кількість</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for d in donations %}
+                <tr>
+                    <td class="text-nowrap">{{ d.donation_date }}</td>
+                    <td class="fw-semibold">{{ d.organization_name }}</td>
+                    <td><span class="badge bg-light text-dark border">{{ d.resource_type }}</span></td>
+                    <td>{{ d.description }}</td>
+                    <td class="text-end fw-bold">{{ d.quantity }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
